@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+out/
+release/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# Backup database lokal (jangan pernah di-commit ke repo publik)
+*Backup*.json
+*backup*.json
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
