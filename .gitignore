@@ -17,7 +17,8 @@ yarn-error.log*
 .env.local
 .env.*.local
 
-# Backup database lokal (jangan pernah di-commit ke repo publik)
+# Database terpusat STB & Backup lokal (jangan di-commit ke repo publik)
+data/
 *Backup*.json
 *backup*.json
 
