@@ -45,7 +45,7 @@ Skrip `install-armbian.sh` akan secara otomatis:
 | **Admin** | `admin` | `admin123` | Akses penuh semua menu + Monitor STB & Cron |
 | **Kolektor** | `kolektor1` | `123456` | Hanya Tagihan & Bayar + Akun Saya |
 
-> **Penting:** Segera ubah password default melalui menu **Akun Saya → Ganti Password Sendiri** d
+> **Penting:** Segera ubah password default melalui menu **Akun Saya → Ganti Password Sendiri**
 
 ---
 
