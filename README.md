@@ -192,3 +192,120 @@ Setelah aplikasi berhasil dibuka untuk pertama kali, lakukan 5 langkah berikut s
   sudo apt install libfuse2
   ```
   *(Atau jalankan sementara dengan flag `--appimage-extract-and-run`.)*
+
+
+
+# Panduan Instalasi ALTRA-BILLING di STB Armbian
+
+Karena **STB Armbian** (seperti HG680P, B860H, dll.) menggunakan arsitektur **ARM** dengan RAM terbatas (1–2 GB), cara terbaik dan paling ringan untuk menjalankan **ALTRA-BILLING** adalah menjadikannya **Web Server Lokal menggunakan Nginx**.
+
+Dengan metode ini, STB Anda akan menjadi server billing lokal 24 jam yang hemat daya, dan aplikasinya bisa langsung dibuka dari **HP Kolektor, Laptop Admin, maupun HP Pelanggan** melalui jaringan WiFi/LAN yang sama.
+
+---
+
+## Metode 1: Instalasi Permanen dengan Nginx (Direkomendasikan)
+
+Metode ini sangat stabil dan otomatis berjalan kembali setiap kali STB mati lampu / restart.
+
+### Langkah 1: Masuk ke STB Armbian via SSH
+Buka terminal (Windows CMD/PowerShell, PuTTY, Termux, atau Linux) lalu login ke STB Anda:
+```bash
+ssh root@IP_STB_ANDA
+```
+*(Ganti `IP_STB_ANDA` dengan IP lokal STB, misalnya `192.168.1.50`.)*
+
+### Langkah 2: Update Sistem & Install Git + Nginx
+```bash
+apt update
+apt install -y git nginx
+```
+
+### Langkah 3: Clone Repositori GitHub Anda
+Unduh source code langsung ke direktori web server `/var/www/altra-billing`:
+```bash
+rm -rf /var/www/altra-billing
+git clone https://github.com/adhyhimlu-hue/altra-billing.git /var/www/altra-billing
+```
+
+Pastikan file `index.html` sudah ada di dalam folder tersebut:
+```bash
+ls -la /var/www/altra-billing
+```
+*(Catatan: Jika `index.html` ternyata berada di dalam subfolder seperti `/var/www/altra-billing/altra-billing/index.html`, sesuaikan baris `root` pada Langkah 4 menjadi `/var/www/altra-billing/altra-billing;`.)*
+
+### Langkah 4: Buat Konfigurasi Server Nginx
+Kita gunakan port **`8088`** agar tidak bentrok dengan layanan lain yang mungkin sudah terpasang di STB (seperti CasaOS, Pi-hole, atau web panel lainnya).
+
+Jalankan perintah berikut untuk membuat file konfigurasi:
+```bash
+cat << 'EOF' > /etc/nginx/sites-available/altra-billing
+server {
+    listen 8088;
+    listen [::]:8088;
+    server_name _;
+
+    root /var/www/altra-billing;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}
+EOF
+```
+*(Jika ingin memakai port standar `80` tanpa mengetik `:8088`, pastikan tidak ada aplikasi lain di port 80, lalu ganti `8088` menjadi `80`.)*
+
+### Langkah 5: Aktifkan Konfigurasi & Jalankan Nginx
+```bash
+ln -sf /etc/nginx/sites-available/altra-billing /etc/nginx/sites-enabled/altra-billing
+nginx -t
+systemctl enable nginx
+systemctl restart nginx
+```
+Pastikan perintah `nginx -t` menampilkan pesan **`syntax is ok`** dan **`test is successful`**.
+
+### Langkah 6: Buka Aplikasi di Browser
+Cek alamat IP STB Anda jika belum tahu:
+```bash
+hostname -I
+```
+Lalu buka browser di HP atau laptop yang terhubung ke jaringan yang sama:
+- **Dashboard Admin & Kolektor:** `http://<IP-STB>:8088/`
+- **Portal Cek Tagihan Pelanggan:** `http://<IP-STB>:8088/?portal=pelanggan`
+
+---
+
+## Metode 2: Uji Coba Cepat Tanpa Nginx (Pakai Python3)
+
+Jika Anda hanya ingin mencoba cepat tanpa menginstal Nginx (Python3 biasanya sudah bawaan di Armbian):
+
+```bash
+git clone https://github.com/adhyhimlu-hue/altra-billing.git ~/altra-billing
+cd ~/altra-billing
+python3 -m http.server 8088
+```
+Lalu buka `http://<IP-STB>:8088/` di browser. *(Tekan `Ctrl + C` untuk menghentikan server.)*
+
+---
+
+## Cara Update Aplikasi dari GitHub
+
+Jika suatu saat Anda memperbarui kode di GitHub, cukup jalankan 2 baris ini di STB Armbian:
+```bash
+cd /var/www/altra-billing
+git pull origin main
+```
+Lalu refresh browser Anda (`Ctrl + F5`).
+
+---
+
+## Catatan Penting Penggunaan di STB Armbian
+
+1. **Jangan Install Versi Electron (`.deb` / `.AppImage`) di STB:** Paket Electron yang dibuat sebelumnya dikhususkan untuk PC/Laptop Linux 64-bit (`x64`) dengan tampilan desktop. Menjalankan lewat **Nginx** di STB Armbian jauh lebih ringan (hanya memakai ~5–10 MB RAM).
+2. **Penyimpanan Data (`LocalStorage`):** Database default ALTRA-BILLING tersimpan di browser perangkat yang membukanya. Jika Anda menginput data di Laptop Admin dan ingin memindahkannya ke HP/perangkat lain, gunakan fitur **Backup Database (`.json`)** dan **Restore Database (`.json`)** di menu *Integrasi API & Set*.
+3. **Firewall (Jika Tidak Bisa Diakses dari HP):** Jika browser tidak bisa membuka port `8088` karena firewall UFW aktif di Armbian, izinkan portnya dengan:
+   ```bash
+   ufw allow 8088/tcp
+   ```
+4. **Koneksi Internet untuk CDN:** Pastikan perangkat yang membuka halaman web terhubung ke internet agar tampilan Tailwind CSS, ikon FontAwesome, grafik Chart.js, dan fitur ekspor PDF/Excel termuat sempurna.
+
