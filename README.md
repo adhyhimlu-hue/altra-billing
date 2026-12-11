@@ -5,6 +5,8 @@
 ---
 <img width="762" height="345" alt="image" src="https://github.com/user-attachments/assets/c12e149c-8611-43a9-a7bf-278e015b7c3f" />
 
+<img width="744" height="351" alt="image" src="https://github.com/user-attachments/assets/c168718e-6af4-42d7-bc78-54d1882703b5" />
+
 ---
 ## Keunggulan Edisi Armbian STB
 - **Super Ringan (Zero-Dependency):** Backend `server.js` hanya memakai modul bawaan Node.js tanpa `node_modules` sehingga hemat RAM (< 40 MB) di STB Armbian.
