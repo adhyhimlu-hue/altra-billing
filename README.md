@@ -3,7 +3,9 @@
 **ALTRA-BILLING** adalah sistem manajemen penagihan WiFi (*RT-RW Net / ISP Lokal*) yang dirancang ringan untuk berjalan **24 jam non-stop di STB Armbian** (HG680P, B860H, Orange Pi, Raspberry Pi, dll.) dengan **database terpusat**, **monitor suhu CPU/RAM STB**, serta **mesin Cron otomatis** untuk penerbitan tagihan dan pengiriman notifikasi WhatsApp & Telegram.
 
 ---
+<img width="762" height="345" alt="image" src="https://github.com/user-attachments/assets/c12e149c-8611-43a9-a7bf-278e015b7c3f" />
 
+---
 ## Keunggulan Edisi Armbian STB
 - **Super Ringan (Zero-Dependency):** Backend `server.js` hanya memakai modul bawaan Node.js tanpa `node_modules` sehingga hemat RAM (< 40 MB) di STB Armbian.
 - **Database Terpusat Real-Time (`STB Server Sync`):** Admin, semua Kolektor lapangan, dan Portal Pelanggan berbagi data yang sama secara real-time di `/var/www/altra-billing/data/database.json` (penulisan atomik aman mati lampu + backup harian 14 hari terakhir).
